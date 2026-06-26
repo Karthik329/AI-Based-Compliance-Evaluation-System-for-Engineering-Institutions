@@ -1,4 +1,4 @@
-# 🎓 AI-Based College Approval Prediction System
+# 🎓 AI-Based-Compliance-Evaluation-System-for-Engineering-Institutions
 
 A comprehensive AI-powered system designed to evaluate educational institutions based on AICTE norms. This project integrates **rule-based compliance checks** and **machine learning models** to predict approval probability, risk score, and faculty shortages.
 
