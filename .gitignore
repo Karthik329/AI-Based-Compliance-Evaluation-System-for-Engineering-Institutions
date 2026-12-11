@@ -1,0 +1,27 @@
+
+# Environment secrets
+.env
+**/.env
+
+# Git backup repositories
+.git-backup/
+**/.git-backup/
+
+# Python
+__pycache__/
+*.py[cod]
+venv/
+env/
+
+# Database
+*.sqlite3
+*.db
+
+# Private institutional documents and datasets
+datasets/
+**/disclosure_pdfs/
+Backend/aicteapproval/aicte_synthetic_dataset.csv
+
+# Generated files
+**/staticfiles/
+.vscode/
