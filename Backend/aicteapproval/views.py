@@ -6,6 +6,7 @@ from django.conf import settings
 from django.contrib import messages
 import boto3
 import os
+import requests
 from .models import *
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
@@ -179,29 +180,48 @@ class SendOTPView2(APIView):
         cache.set(f'otp_{email}', otp, timeout=600)
 
         # Send email
+        # Send email using Resend API
         try:
-            send_mail(
-                subject='AICTE Portal — Email Verification OTP',
-                message=f'''Dear Applicant,
+            api_key = os.getenv("RESEND_API_KEY")
+            from_email = os.getenv("DEFAULT_FROM_EMAIL")
+
+            if not api_key or not from_email:
+                raise Exception("Email API configuration is missing.")
+
+            response = requests.post(
+                "https://api.resend.com/emails",
+                headers={
+                    "Authorization": f"Bearer {api_key}",
+                    "Content-Type": "application/json",
+                },
+                json={
+                    "from": from_email,
+                    "to": [email],
+                    "subject": "AICTE Portal - Email Verification OTP",
+                    "text": f"""Dear Applicant,
 
 Your OTP for AICTE Institution Registration is:
 
-    {otp}
+{otp}
 
 This OTP is valid for 10 minutes. Do not share it with anyone.
 
 Regards,
 AICTE Portal Team
-Ministry of Education, Government of India''',
-                from_email=settings.DEFAULT_FROM_EMAIL,
-                recipient_list=[email],
-                fail_silently=False,
+Ministry of Education, Government of India
+"""
+                },
+                timeout=20
             )
+
+            if response.status_code not in (200, 201):
+                raise Exception(f"Email API error: {response.text}")
+
         except Exception as e:
-            return Response({'error': f'Failed to send OTP: {str(e)}'}, status=500)
-
-        return Response({'message': f'OTP sent to {email}', 'email': email})
-
+            return Response(
+                {'error': f'Failed to send OTP: {str(e)}'},
+                status=500
+            )
 
 # ── Send OTP ──────────────────────────────────────────
 class SendOTPView(APIView):
@@ -223,27 +243,51 @@ class SendOTPView(APIView):
 
         # Send email
         try:
-            send_mail(
-                subject='AICTE Portal — Email Verification OTP',
-                message=f'''Dear Applicant,
+            api_key = os.getenv("RESEND_API_KEY")
+            from_email = os.getenv("DEFAULT_FROM_EMAIL")
 
-Your OTP for AICTE Institution Registration is:
+            if not api_key or not from_email:
+                raise Exception("Email API configuration is missing.")
 
-    {otp}
+            response = requests.post(
+                "https://api.resend.com/emails",
+                headers={
+                    "Authorization": f"Bearer {api_key}",
+                    "Content-Type": "application/json",
+                },
+                json={
+                    "from": from_email,
+                    "to": [email],
+                    "subject": "AICTE Portal — Email Verification OTP",
+                    "text": f"""Dear Applicant,
 
-This OTP is valid for 10 minutes. Do not share it with anyone.
+    Your OTP for AICTE Institution Registration is:
 
-Regards,
-AICTE Portal Team
-Ministry of Education, Government of India''',
-                from_email=settings.DEFAULT_FROM_EMAIL,
-                recipient_list=[email],
-                fail_silently=False,
+        {otp}
+
+    This OTP is valid for 10 minutes. Do not share it with anyone.
+
+    Regards,
+    AICTE Portal Team
+    Ministry of Education, Government of India
+    """
+                },
+                timeout=20
             )
-        except Exception as e:
-            return Response({'error': f'Failed to send OTP: {str(e)}'}, status=500)
 
-        return Response({'message': f'OTP sent to {email}', 'email': email})
+            if response.status_code not in (200, 201):
+                raise Exception(f"Email API error: {response.text}")
+
+        except Exception as e:
+            return Response(
+                {'error': f'Failed to send OTP: {str(e)}'},
+                status=500
+            )
+
+        return Response({
+            'message': f'OTP sent to {email}',
+            'email': email
+        })
 
 
 # ── Verify OTP + Register ─────────────────────────────
