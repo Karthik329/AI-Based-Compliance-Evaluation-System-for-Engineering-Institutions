@@ -2,7 +2,7 @@
    js/config.js — Global Config, State & Constants
    ═══════════════════════════════════════════════════════ */
 
-const API = 'https://aicte-compliance-backend-1zm7.onrender.com/vvit/';  // Backend API base URL
+const API = 'https://aicte-compliance-backend-1zm7.onrender.com/vvit';  // Backend API base URL
 
 // ── Global State ──────────────────────────────────────
 let currentRole = '';
